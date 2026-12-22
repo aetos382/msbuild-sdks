@@ -32,7 +32,7 @@ jobs:
         id: login
         uses: NuGet/login@v1.2.0
         with:
-          user: ${{ secrets.NUGET_USER }}
+          user: aetos
 
       # API キーは、環境変数 NUGET_API_KEY から読み込まれる。
       - name: "Stage"

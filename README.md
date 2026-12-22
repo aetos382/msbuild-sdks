@@ -25,4 +25,4 @@ aetos382 の .NET のリポジトリで共有する設定を、MSBuild SDK に�
 最初の公開の前に、次の準備が要る。
 
 - nuget.org に trusted publishing のポリシーを作る。リポジトリは `aetos382/msbuild-sdks`、ワークフローは `publish.yml`、environment は `publish` にする。権限は、ステージだけに絞る。
-- GitHub のリポジトリに environment `publish` を作り、シークレット `NUGET_USER` に nuget.org のユーザー名を入れる。
+- GitHub のリポジトリに environment `publish` を作る。
