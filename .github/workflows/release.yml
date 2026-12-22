@@ -1,7 +1,7 @@
 name: "Release"
 
 # パッケージを作り、GitHub のドラフト リリースに添付する。
-# ドラフトを公開すると、publish.yml が nuget.org に公開する。
+# ドラフトを公開すると、publish.yml が nuget.org にステージする。
 on:
   workflow_dispatch:
     inputs:
