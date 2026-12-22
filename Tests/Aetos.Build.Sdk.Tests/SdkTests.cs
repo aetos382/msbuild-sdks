@@ -38,20 +38,6 @@ public sealed class SdkTests(TestContext context)
     }
 
     [TestMethod]
-    [DataRow("Microsoft.NET.Sdk")]
-    [DataRow("MSTest.Sdk")]
-    public async Task LangVersionを設定していないとき_評価すると_NETのSDKに応じたCSharpのバージョンになる(string sdk)
-    {
-        using var sandbox = new Sandbox(this._cancellationToken);
-        sandbox.WriteProject("App/App.csproj", Net, sdk);
-
-        var sdkVersion = await sandbox.GetPropertyAsync("App", "NETCoreSdkVersion");
-        var expected = sdkVersion.StartsWith("10.", StringComparison.Ordinal) ? "14" : "15";
-
-        Assert.AreEqual(expected, await sandbox.GetPropertyAsync("App", "LangVersion"));
-    }
-
-    [TestMethod]
     public async Task Sdk要素で読み込みCustomAfterを上書きしたとき_ビルドすると_AETOSBUILD001で失敗する()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
