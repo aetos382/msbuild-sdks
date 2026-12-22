@@ -1,0 +1,3 @@
+[*.cs]
+# テストの実行に同期コンテキストはないので、ConfigureAwait は要らない。
+dotnet_diagnostic.CA2007.severity = none

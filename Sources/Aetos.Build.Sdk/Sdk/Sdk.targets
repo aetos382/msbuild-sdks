@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    Directory.Build.targets から読み込まれたときだけ、まだ読み込まれていない後半を読み込む。
+    <Sdk Name="..." /> で読み込むと、このファイルは Directory.Build.props の中で評価される。
+    MicrosoftCommonPropsHasBeenImported は、Microsoft.Common.props が Directory.Build.props を読み込んだ後で
+    設定するので、そのときはまだ空である。DirectoryBuildTargetsPath は、利用側が先に設定できるので、見分けるのに使えない。
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)../Shared/Aetos.Build.Late.targets"
+          Condition="'$(MicrosoftCommonPropsHasBeenImported)' == 'true' and '$(_AetosBuildLateTargetsImported)' != 'true'" />
+</Project>

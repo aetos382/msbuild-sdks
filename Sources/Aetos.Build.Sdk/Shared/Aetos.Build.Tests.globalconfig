@@ -1,0 +1,9 @@
+is_global = true
+
+# Aetos.Build.globalconfig より優先し、リポジトリの .globalconfig（100）には負ける値にする。
+global_level = 20
+
+# テストは公開 API ではなく、メソッド名に日本語とアンダースコアを使う。
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.CA1707.severity = none

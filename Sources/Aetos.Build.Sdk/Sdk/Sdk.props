@@ -1,0 +1,97 @@
+<Project>
+  <!--
+    csproj のプロパティを条件にするプロパティは Shared/Aetos.Build.Late.targets に置く。
+    item は、条件の有無に関わらずこのファイルに置く。item はすべてのプロパティが決まってから評価されるので、
+    ここからでも csproj のプロパティを条件にできる。逆に Late.targets に置いた item は、
+    NuGet や Roslyn の targets がそれを取り込んだ後に評価されるので、無視される。
+  -->
+
+  <!-- リポジトリの直下。SDK のバージョンは global.json で決まるので、global.json は必ず直下にある。 -->
+  <PropertyGroup Condition="'$(AetosBuildRepositoryRoot)' == ''">
+    <AetosBuildRepositoryRoot>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', 'global.json'))</AetosBuildRepositoryRoot>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AetosBuildRepositoryRoot>$([MSBuild]::EnsureTrailingSlash('$(AetosBuildRepositoryRoot)'))</AetosBuildRepositoryRoot>
+  </PropertyGroup>
+
+  <!-- 後半を評価の終わり近くで読み込ませる。複数の TFM を持つプロジェクトの外側のビルドは、別のプロパティを使う。 -->
+  <PropertyGroup>
+    <_AetosBuildLateTargets>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'Shared', 'Aetos.Build.Late.targets'))</_AetosBuildLateTargets>
+    <CustomAfterMicrosoftCommonTargets>$(CustomAfterMicrosoftCommonTargets);$(_AetosBuildLateTargets)</CustomAfterMicrosoftCommonTargets>
+    <CustomAfterMicrosoftCommonCrossTargetingTargets>$(CustomAfterMicrosoftCommonCrossTargetingTargets);$(_AetosBuildLateTargets)</CustomAfterMicrosoftCommonCrossTargetingTargets>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(AetosBuildRepositoryRoot)artifacts</ArtifactsPath>
+    <DebugType>portable</DebugType>
+    <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <WarningLevel>9999</WarningLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);packages.lock.json;TestResults/**;*.lscache</DefaultItemExcludesInProjectFolder>
+    <DefaultItemExcludes>$(DefaultItemExcludes);*.log;*.binlog</DefaultItemExcludes>
+    <IsPackable>false</IsPackable>
+    <Authors>aetos</Authors>
+    <Company>aetos</Company>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
+    <!-- 下の GlobalPackageReference で入れる。 -->
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(CI)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.9.0" />
+    <GlobalPackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)../Shared/Aetos.Build.globalconfig" />
+    <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)../Shared/Aetos.Build.Tests.globalconfig" Condition="'$(UsingMSTestSdk)' == 'true'" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UsingMSTestSdk)' == 'true' and '$(MSTestImplicitUsings)' != 'false'">
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(CLSCompliant)' != ''">
+    <AssemblyAttribute Include="System.CLSCompliantAttribute">
+      <_Parameter1>$(CLSCompliant)</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(_AetosBuildPackRepositoryReadme)' == 'true'">
+    <None Include="$(AetosBuildRepositoryRoot)README.md" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
+
+  <!-- RepositoryUrl は、PublishRepositoryUrl が true のとき、GenerateNuspec の依存ターゲットの中で決まる。 -->
+  <Target Name="_AetosBuildSetPackageProjectUrl"
+          BeforeTargets="GenerateNuspec"
+          Condition="'$(PackageProjectUrl)' == '' and '$(RepositoryUrl)' != ''">
+    <PropertyGroup>
+      <PackageProjectUrl>$([System.Text.RegularExpressions.Regex]::Replace('$(RepositoryUrl)', '\.git$', ''))</PackageProjectUrl>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_AetosBuildVerifyLateTargets"
+          BeforeTargets="PrepareForBuild;DispatchToInnerBuilds;GenerateNuspec"
+          Condition="'$(_AetosBuildLateTargetsImported)' != 'true'">
+    <Error Code="AETOSBUILD001"
+           Text="Aetos.Build.Sdk の後半の設定が読み込まれていません。CustomAfterMicrosoftCommonTargets と CustomAfterMicrosoftCommonCrossTargetingTargets は上書きせず、&quot;%24(CustomAfterMicrosoftCommonTargets);&lt;ファイル&gt;&quot; のように、元の値に追記してください。" />
+  </Target>
+</Project>

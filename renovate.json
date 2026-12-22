@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>aetos382/renovate-presets//presets/default",
+    "github>aetos382/renovate-presets//presets/devcontainer",
+    "github>aetos382/renovate-presets//presets/dotnet"
+  ],
+  "constraints": {
+    "ghActionsLock": "v0.5.1"
+  }
+}

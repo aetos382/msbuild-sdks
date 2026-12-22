@@ -1,0 +1,4 @@
+<Project>
+  <!-- 公開したものではなく、作業ツリーの SDK をこのリポジトリ自身にも使う。 -->
+  <Import Project="$(MSBuildThisFileDirectory)Sources/Aetos.Build.Sdk/Sdk/Sdk.props" />
+</Project>
