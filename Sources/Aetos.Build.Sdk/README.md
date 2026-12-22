@@ -22,6 +22,8 @@ global.json の `msbuild-sdks` にバージョンを書く。global.json は、�
 </Project>
 ```
 
+Directory.Build.targets の場所を `DirectoryBuildTargetsPath` で変えているリポジトリでも、同じように使える。
+
 直下に Directory.Packages.props を置き、`PackageVersion` を書く。中央管理（`ManagePackageVersionsCentrally`）は SDK が有効にする。
 
 ### `CustomAfterMicrosoftCommonTargets` を設定するとき

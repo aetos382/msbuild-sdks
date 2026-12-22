@@ -65,6 +65,28 @@ public sealed class SdkTests(TestContext context)
     }
 
     [TestMethod]
+    [DataRow("<TargetFramework>net10.0</TargetFramework>")]
+    [DataRow("<TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>")]
+    public async Task DirectoryBuildTargetsPathを先に設定したとき_評価すると_csprojのプロパティを条件にする設定が効く(string targetFramework)
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.Write(
+            "Directory.Build.props",
+            """
+            <Project>
+              <Sdk Name="Aetos.Build.Sdk" />
+              <PropertyGroup>
+                <DirectoryBuildTargetsPath>$(MSBuildThisFileDirectory)eng/Own.targets</DirectoryBuildTargetsPath>
+              </PropertyGroup>
+            </Project>
+            """);
+        sandbox.Write("eng/Own.targets", "<Project />");
+        sandbox.WriteProject("Lib/Lib.csproj", targetFramework + "<IsPackable>true</IsPackable>");
+
+        Assert.AreEqual("README.md", await sandbox.GetPropertyAsync("Lib", "PackageReadmeFile"));
+    }
+
+    [TestMethod]
     public async Task 下位のDirectoryBuildPropsが直下のものを読み込むとき_評価すると_出力先は直下のartifactsになる()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
