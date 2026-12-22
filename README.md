@@ -19,9 +19,10 @@ aetos382 の .NET のリポジトリで共有する設定を、MSBuild SDK に�
 ## 公開
 
 1. Actions の Release ワークフローを、バージョンを指定して実行する。パッケージを添付したドラフト リリースができる。
-2. ドラフト リリースを確かめて公開する。Publish to nuget.org ワークフローが、trusted publishing で nuget.org に公開する。
+2. ドラフト リリースを確かめて公開する。Stage on nuget.org ワークフローが、trusted publishing で nuget.org に[ステージする](https://devblogs.microsoft.com/dotnet/nuget-staged-publishing/)。この時点では、まだだれも restore できない。
+3. nuget.org で、検証が済んだことと内容を確かめ、Promote を押す。ここで公開され、以後は消せない。Promote しないと、ステージしたものは期限が来ると消える。
 
 最初の公開の前に、次の準備が要る。
 
-- nuget.org に trusted publishing のポリシーを作る。リポジトリは `aetos382/msbuild-sdks`、ワークフローは `publish.yml`、environment は `publish` にする。
+- nuget.org に trusted publishing のポリシーを作る。リポジトリは `aetos382/msbuild-sdks`、ワークフローは `publish.yml`、environment は `publish` にする。権限は、ステージだけに絞る。
 - GitHub のリポジトリに environment `publish` を作り、シークレット `NUGET_USER` に nuget.org のユーザー名を入れる。
