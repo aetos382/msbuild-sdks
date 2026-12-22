@@ -53,7 +53,7 @@ SDK は、csproj のプロパティを条件にする設定を評価の終わり
 - SDK が入れるパッケージのバージョンは、Directory.Packages.props で上書きする。
 
   ```xml
-  <GlobalPackageReference Update="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="<バージョン>" />
+  <GlobalPackageReference Update="Microsoft.NETFramework.ReferenceAssemblies" Version="<バージョン>" />
   ```
 
 ## SDK がすること
@@ -61,12 +61,12 @@ SDK は、csproj のプロパティを条件にする設定を評価の終わり
 ### すべてのプロジェクト
 
 - 言語とコンパイラー：C# は、使う .NET SDK が対応する最新の正式版（`latest`）、null 許容参照型を有効、暗黙の using を無効、整数のオーバーフローの検査を有効、XML ドキュメントを出力。
-- 解析：`AnalysisLevel` を `latest-all`、コード スタイルをビルドで検査。警告はエラーにしない。
+- 解析：`AnalysisLevel` を `latest-all`、コード スタイルを、.NET SDK に同梱のアナライザーでビルド時に検査。警告はエラーにしない。
 - 出力：直下の `artifacts/` に出力する。
 - NuGet：中央管理と推移的な依存の固定を有効にし、推移的な依存も監査する。暗黙のフォールバック フォルダーとライブラリ パックのフォルダーは使わない。
 - `IsPackable` を `false`、`Authors` と `Company` を `aetos` にする。
 - 環境変数 `CI` が `true` なら `ContinuousIntegrationBuild` を `true` にする。`RestorePackagesWithLockFile` も `true` なら、`RestoreLockedMode` を `true` にする。
-- `Microsoft.CodeAnalysis.CSharp.CodeStyle` を入れる。.NET Framework 向けのときは `Microsoft.NETFramework.ReferenceAssemblies` も入れる。
+- .NET Framework 向けのときは `Microsoft.NETFramework.ReferenceAssemblies` を入れる。
 
 ### 条件を満たすプロジェクト
 
