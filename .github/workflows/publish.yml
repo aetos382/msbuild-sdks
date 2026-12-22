@@ -2,7 +2,7 @@ name: "Stage on nuget.org"
 
 # パッケージを nuget.org にステージする。公開されるのは、メンテナーが nuget.org で Promote したときである。
 # trusted publishing（OIDC）を使い、API キーは保存しない。
-# nuget.org の trusted publishing のポリシーは、このファイルの名前と environment の名前を参照している。
+# nuget.org の trusted publishing のポリシーは、このファイルの名前を参照している。
 on:
   release:
     types:
@@ -13,7 +13,6 @@ permissions: {}
 jobs:
   publish:
     runs-on: ubuntu-latest
-    environment: publish
     permissions:
       id-token: write
       contents: read
