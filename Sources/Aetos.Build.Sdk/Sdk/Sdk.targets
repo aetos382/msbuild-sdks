@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    Directory.Build.targets から読み込まれたときだけ、まだ読み込まれていない後半を読み込む。
+    <Sdk Name="..." /> で読み込むと、このファイルは Directory.Build.props の中で評価される。
+    そのときは DirectoryBuildTargetsPath が空なので、何もしない。
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)../Shared/Aetos.Build.Late.targets"
+          Condition="'$(DirectoryBuildTargetsPath)' != '' and '$(_AetosBuildLateTargetsImported)' != 'true'" />
+</Project>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Sources/Aetos.Build.Sdk/Aetos.Build.Sdk.csproj" />
+  <Project Path="Tests/Aetos.Build.Sdk.Tests/Aetos.Build.Sdk.Tests.csproj" />
+</Solution>

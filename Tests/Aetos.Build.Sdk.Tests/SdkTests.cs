@@ -1,0 +1,221 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Aetos.Build.Sdk.Tests;
+
+[TestClass]
+public sealed class SdkTests(TestContext context)
+{
+    private const string Net = "<TargetFramework>net10.0</TargetFramework>";
+
+    private readonly CancellationToken _cancellationToken = context.CancellationToken;
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task プロジェクトがnet8以降を対象にするとき_評価すると_IsAotCompatibleがtrueになる(bool separateImports)
+    {
+        using var sandbox = new Sandbox(this._cancellationToken, separateImports);
+        sandbox.WriteProject("App/App.csproj", Net);
+
+        Assert.AreEqual("true", await sandbox.GetPropertyAsync("App", "IsAotCompatible"));
+    }
+
+    [TestMethod]
+    public async Task プロジェクトでプロパティを設定したとき_評価すると_SDKの値より優先される()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("App/App.csproj", Net + "<IsAotCompatible>false</IsAotCompatible><LangVersion>preview</LangVersion>");
+
+        var output = await sandbox.GetPropertyAsync("App", "IsAotCompatible,LangVersion");
+
+        Assert.Contains("\"IsAotCompatible\": \"false\"", output);
+        Assert.Contains("\"LangVersion\": \"preview\"", output);
+    }
+
+    [TestMethod]
+    public async Task Sdk要素で読み込みCustomAfterを上書きしたとき_ビルドすると_AETOSBUILD001で失敗する()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("App/App.csproj", Net + "<CustomAfterMicrosoftCommonTargets>Own.targets</CustomAfterMicrosoftCommonTargets>");
+
+        var result = await sandbox.RunAsync("build", "App");
+
+        Assert.AreNotEqual(0, result.ExitCode, result.Output);
+        Assert.Contains("AETOSBUILD001", result.Output);
+    }
+
+    [TestMethod]
+    [DataRow(false, "$(CustomAfterMicrosoftCommonTargets);$(MSBuildProjectDirectory)/Own.targets", DisplayName = "Sdk 要素で読み込み、追記したとき")]
+    [DataRow(true, "$(MSBuildProjectDirectory)/Own.targets", DisplayName = "別々に読み込み、上書きしたとき")]
+    public async Task 取り決めに沿ってCustomAfterを設定したとき_評価すると_SDKとプロジェクトの両方の設定が効く(bool separateImports, string value)
+    {
+        using var sandbox = new Sandbox(this._cancellationToken, separateImports);
+        sandbox.WriteProject("App/App.csproj", Net + $"<CustomAfterMicrosoftCommonTargets>{value}</CustomAfterMicrosoftCommonTargets>");
+        sandbox.Write("App/Own.targets", "<Project><PropertyGroup><Own>own</Own></PropertyGroup></Project>");
+
+        var output = await sandbox.GetPropertyAsync("App", "IsAotCompatible,Own");
+
+        Assert.Contains("\"IsAotCompatible\": \"true\"", output);
+        Assert.Contains("\"Own\": \"own\"", output);
+    }
+
+    [TestMethod]
+    public async Task 下位のDirectoryBuildPropsが直下のものを読み込むとき_評価すると_出力先は直下のartifactsになる()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.Write("Tests/Directory.Build.props", """<Project><Import Project="../Directory.Build.props" /></Project>""");
+        sandbox.WriteProject("Tests/App/App.csproj", Net);
+
+        Assert.AreEqual(sandbox.GetPath("artifacts"), await sandbox.GetPropertyAsync("Tests/App", "ArtifactsPath"));
+    }
+
+    [TestMethod]
+    public async Task ロックファイルを使うとき_CIで評価すると_RestoreLockedModeがtrueになる()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("App/App.csproj", Net + "<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>");
+
+        Assert.AreEqual("true", await sandbox.GetPropertyAsync("App", "RestoreLockedMode", "-p:CI=true"));
+        Assert.AreEqual("", await sandbox.GetPropertyAsync("App", "RestoreLockedMode"));
+    }
+
+    [TestMethod]
+    public async Task IsRoslynComponentがtrueのとき_packすると_libのないアナライザーのパッケージになる()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("Ana/Ana.csproj", "<TargetFramework>netstandard2.0</TargetFramework><IsRoslynComponent>true</IsRoslynComponent><IsPackable>true</IsPackable><NoWarn>$(NoWarn);NU5128</NoWarn>");
+
+        var (entries, nuspec) = await this.PackAsync(sandbox, "Ana");
+
+        Assert.IsFalse(entries.Any(static x => x.StartsWith("lib/", StringComparison.Ordinal)), string.Join('\n', entries));
+        Assert.Contains("<developmentDependency>true</developmentDependency>", nuspec);
+    }
+
+    /// <summary>複数の TFM を持つプロジェクトの pack は外側のビルドで動き、単一の TFM とは別の経路で SDK の設定を読み込む。</summary>
+    [TestMethod]
+    [DataRow("<TargetFramework>net10.0</TargetFramework>")]
+    [DataRow("<TargetFrameworks>net10.0;net472</TargetFrameworks>")]
+    public async Task IsPackableがtrueのとき_packすると_直下のREADMEとライセンスが入る(string targetFramework)
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("Lib/Lib.csproj", targetFramework + "<IsPackable>true</IsPackable>");
+
+        var (entries, nuspec) = await this.PackAsync(sandbox, "Lib");
+
+        Assert.Contains("README.md", entries);
+        Assert.Contains("<readme>README.md</readme>", nuspec);
+        Assert.Contains("<license type=\"expression\">BSD-2-Clause-Patent</license>", nuspec);
+        Assert.IsTrue(File.Exists(sandbox.GetPath("artifacts/package/release/Lib.1.0.0.snupkg")));
+        Assert.IsTrue(entries.Any(static x => x.StartsWith("_manifest/", StringComparison.Ordinal)), string.Join('\n', entries));
+    }
+
+    [TestMethod]
+    public async Task PackageReadmeFileを設定したとき_packすると_直下のREADMEは入らない()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.Write(
+            "Lib/Lib.csproj",
+            $"""
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup>{Net}<IsPackable>true</IsPackable><PackageReadmeFile>OWN.md</PackageReadmeFile></PropertyGroup>
+              <ItemGroup><None Include="OWN.md" Pack="true" PackagePath="/" /></ItemGroup>
+            </Project>
+            """);
+        sandbox.Write("Lib/OWN.md", "# own");
+
+        var (entries, _) = await this.PackAsync(sandbox, "Lib");
+
+        Assert.Contains("OWN.md", entries);
+        Assert.DoesNotContain("README.md", entries);
+    }
+
+    [TestMethod]
+    public async Task 式本体のメンバーがあるとき_ビルドすると_メソッドとコンストラクターだけが警告になる()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("App/App.csproj", Net);
+        sandbox.Write(
+            "App/Counter.cs",
+            """
+            namespace App;
+
+            internal sealed class Counter
+            {
+                private int _value;
+
+                public Counter() => this._value = 1;
+
+                public int Next => this._value + 1;
+
+                public int Value
+                {
+                    get { return this._value; }
+                    set
+                    {
+                        this._value = value;
+                        this._value++;
+                    }
+                }
+
+                public int Get() => this._value;
+            }
+            """);
+
+        var result = await sandbox.RunAsync("build", "App");
+
+        Assert.AreEqual(0, result.ExitCode, result.Output);
+        Assert.Contains("warning IDE0021", result.Output);
+        Assert.Contains("warning IDE0022", result.Output);
+        Assert.DoesNotContain("IDE0025", result.Output);
+        Assert.DoesNotContain("IDE0027", result.Output);
+    }
+
+    [TestMethod]
+    public async Task 直下のglobalconfigで規則を無効にしたとき_ビルドすると_SDKの設定より優先される()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("App/App.csproj", Net);
+        sandbox.Write(".globalconfig", "is_global = true\ndotnet_diagnostic.IDE0022.severity = none");
+        sandbox.Write("App/C.cs", "namespace App;\n\ninternal static class C\n{\n    public static int Get() => 1;\n}");
+
+        var result = await sandbox.RunAsync("build", "App");
+
+        Assert.AreEqual(0, result.ExitCode, result.Output);
+        Assert.DoesNotContain("IDE0022", result.Output);
+    }
+
+    [TestMethod]
+    public async Task MSTestのプロジェクトのとき_ビルドすると_usingを書かなくても通り命名の警告も出ない()
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("T/T.csproj", Net, "MSTest.Sdk");
+        sandbox.Write("T/T.cs", "namespace T;\n\n[TestClass]\npublic sealed class 計算\n{\n    [TestMethod]\n    public void 前提_結果()\n    {\n    }\n}");
+
+        var result = await sandbox.RunAsync("build", "T");
+
+        Assert.AreEqual(0, result.ExitCode, result.Output);
+        foreach (var id in new[] { "CS1591", "CA1515", "CA1707" })
+        {
+            Assert.DoesNotContain(id, result.Output);
+        }
+    }
+
+    private async Task<(string[] Entries, string Nuspec)> PackAsync(Sandbox sandbox, string project)
+    {
+        sandbox.Write($"{project}/C.cs", $"namespace {project};\n\ninternal static class C;");
+
+        var result = await sandbox.RunAsync("pack", project);
+        Assert.AreEqual(0, result.ExitCode, result.Output);
+
+        await using var package = await ZipFile.OpenReadAsync(sandbox.GetPath($"artifacts/package/release/{project}.1.0.0.nupkg"), this._cancellationToken);
+        await using var nuspec = await package.GetEntry($"{project}.nuspec")!.OpenAsync(this._cancellationToken);
+        using var reader = new StreamReader(nuspec);
+
+        return ([.. package.Entries.Select(static x => x.FullName)], await reader.ReadToEndAsync(this._cancellationToken));
+    }
+}

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>Aetos.Build.Sdk</PackageId>
+    <PackageType>MSBuildSdk</PackageType>
+    <Description>aetos382 の .NET のリポジトリで共有するビルドの設定をまとめた MSBuild SDK。</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <GenerateSBOM>false</GenerateSBOM>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- lib がないことの警告。MSBuild SDK のパッケージにアセンブリは入らない。 -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="Sdk/**" Pack="true" PackagePath="Sdk/" />
+    <None Include="Shared/**" Pack="true" PackagePath="Shared/" />
+  </ItemGroup>
+</Project>
