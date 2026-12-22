@@ -9,7 +9,6 @@
     <IsPackable>true</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IncludeSymbols>false</IncludeSymbols>
-    <GenerateSBOM>false</GenerateSBOM>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- lib がないことの警告。MSBuild SDK のパッケージにアセンブリは入らない。 -->

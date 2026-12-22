@@ -21,8 +21,16 @@
     <CustomAfterMicrosoftCommonCrossTargetingTargets>$(CustomAfterMicrosoftCommonCrossTargetingTargets);$(_AetosBuildLateTargets)</CustomAfterMicrosoftCommonCrossTargetingTargets>
   </PropertyGroup>
 
+  <!--
+    C# 15 は .NET SDK 11 から使える。.NET SDK 10 で 15 を指定すると CS1617 になるので、14 にする。
+    .NET SDK 10 では、NETCoreSdkVersion はこの時点でまだ空である。
+  -->
   <PropertyGroup>
     <LangVersion>14</LangVersion>
+    <LangVersion Condition="'$(NETCoreSdkVersion)' != '' and $([MSBuild]::VersionGreaterThanOrEquals('$(NETCoreSdkVersion)', '11.0'))">15</LangVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <UseArtifactsOutput>true</UseArtifactsOutput>
@@ -58,7 +66,6 @@
   <ItemGroup>
     <GlobalPackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.9.0" />
     <GlobalPackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
-    <GlobalPackageReference Include="Microsoft.Sbom.Targets" Version="4.1.13" Condition="'$(GenerateSBOM)' == 'true'" />
   </ItemGroup>
 
   <ItemGroup>
