@@ -17,23 +17,23 @@ public sealed class SdkTests(TestContext context)
     [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
-    public async Task プロジェクトがnet8以降を対象にするとき_評価すると_IsAotCompatibleがtrueになる(bool separateImports)
+    public async Task IsRoslynComponentがtrueのとき_評価すると_アナライザーのパッケージ向けの設定になる(bool separateImports)
     {
         using var sandbox = new Sandbox(this._cancellationToken, separateImports);
-        sandbox.WriteProject("App/App.csproj", Net);
+        sandbox.WriteProject("App/App.csproj", Net + "<IsRoslynComponent>true</IsRoslynComponent>");
 
-        Assert.AreEqual("true", await sandbox.GetPropertyAsync("App", "IsAotCompatible"));
+        Assert.AreEqual("true", await sandbox.GetPropertyAsync("App", "EnforceExtendedAnalyzerRules"));
     }
 
     [TestMethod]
     public async Task プロジェクトでプロパティを設定したとき_評価すると_SDKの値より優先される()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
-        sandbox.WriteProject("App/App.csproj", Net + "<IsAotCompatible>false</IsAotCompatible><LangVersion>preview</LangVersion>");
+        sandbox.WriteProject("App/App.csproj", Net + "<IsRoslynComponent>true</IsRoslynComponent><IncludeBuildOutput>true</IncludeBuildOutput><LangVersion>preview</LangVersion>");
 
-        var output = await sandbox.GetPropertyAsync("App", "IsAotCompatible,LangVersion");
+        var output = await sandbox.GetPropertyAsync("App", "IncludeBuildOutput,LangVersion");
 
-        Assert.Contains("\"IsAotCompatible\": \"false\"", output);
+        Assert.Contains("\"IncludeBuildOutput\": \"true\"", output);
         Assert.Contains("\"LangVersion\": \"preview\"", output);
     }
 
@@ -55,12 +55,12 @@ public sealed class SdkTests(TestContext context)
     public async Task 取り決めに沿ってCustomAfterを設定したとき_評価すると_SDKとプロジェクトの両方の設定が効く(bool separateImports, string value)
     {
         using var sandbox = new Sandbox(this._cancellationToken, separateImports);
-        sandbox.WriteProject("App/App.csproj", Net + $"<CustomAfterMicrosoftCommonTargets>{value}</CustomAfterMicrosoftCommonTargets>");
+        sandbox.WriteProject("App/App.csproj", Net + $"<IsRoslynComponent>true</IsRoslynComponent><CustomAfterMicrosoftCommonTargets>{value}</CustomAfterMicrosoftCommonTargets>");
         sandbox.Write("App/Own.targets", "<Project><PropertyGroup><Own>own</Own></PropertyGroup></Project>");
 
-        var output = await sandbox.GetPropertyAsync("App", "IsAotCompatible,Own");
+        var output = await sandbox.GetPropertyAsync("App", "EnforceExtendedAnalyzerRules,Own");
 
-        Assert.Contains("\"IsAotCompatible\": \"true\"", output);
+        Assert.Contains("\"EnforceExtendedAnalyzerRules\": \"true\"", output);
         Assert.Contains("\"Own\": \"own\"", output);
     }
 

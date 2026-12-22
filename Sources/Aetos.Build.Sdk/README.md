@@ -72,7 +72,6 @@ SDK は、csproj のプロパティを条件にする設定を評価の終わり
 
 | 条件 | すること |
 | --- | --- |
-| TFM が net8.0 以降 | `IsAotCompatible` を `true` にする。 |
 | `CLSCompliant` を設定している | その値で `System.CLSCompliantAttribute` を付ける。 |
 | `IsRoslynComponent` が `true` | アナライザーのパッケージ向けの設定にする。`EnforceExtendedAnalyzerRules`、`DevelopmentDependency`、`SuppressDependenciesWhenPacking` を `true`、`IncludeBuildOutput` と `IncludeSymbols` を `false` にする。 |
 | `IsPackable` が `true` | 下の「パッケージ」の設定をする。 |
