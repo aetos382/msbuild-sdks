@@ -47,7 +47,10 @@
     <NuGetAuditMode>all</NuGetAuditMode>
     <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
     <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
-    <!-- 下の GlobalPackageReference で入れる。 -->
+    <!--
+      .NET SDK は、.NET Framework の参照アセンブリがマシンに無いときだけ、Microsoft.NETFramework.ReferenceAssemblies を自動で足す。
+      マシンによって packages.lock.json の内容が変わってしまうので、自動の追加を止めて、下の GlobalPackageReference で常に入れる。
+    -->
     <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
   </PropertyGroup>
 
