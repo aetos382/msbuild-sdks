@@ -75,7 +75,7 @@ SDK は、csproj のプロパティを条件にする設定を評価の終わり
 | `CLSCompliant` を設定している | その値で `System.CLSCompliantAttribute` を付ける。 |
 | `IsRoslynComponent` が `true` | アナライザーのパッケージ向けの設定にする。`EnforceExtendedAnalyzerRules`、`DevelopmentDependency`、`SuppressDependenciesWhenPacking` を `true`、`IncludeBuildOutput` と `IncludeSymbols` を `false` にする。 |
 | `IsPackable` が `true` | 下の「パッケージ」の設定をする。 |
-| `MSTest.Sdk` を使っている | `MSTestImplicitUsings` が `false` でなければ、`Microsoft.VisualStudio.TestTools.UnitTesting` を using に足す。`CS1591`、`CA1515`、`CA1707` を無効にする。 |
+| `MSTest.Sdk` を使っている | `MSTestImplicitUsings` が `false` でなければ、`Microsoft.VisualStudio.TestTools.UnitTesting` を using に足す。`CS1591`、`CA1515`、`CA1707` を無効にする。`EnableMicrosoftTestingExtensionsGitHubActionsReport` を `true` にして、GitHub Actions にテストの結果を表示する拡張を入れる。表示するには、GitHub Actions でテストを実行するときに `--report-gh` を付ける。 |
 
 どのプロパティも、プロジェクトで設定した値があれば、それを使う。
 
