@@ -58,6 +58,11 @@
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
+  <!-- MSTest.Sdk は Late.targets より前にこのプロパティを見て、拡張のパッケージを参照するので、ここに置く。 -->
+  <PropertyGroup Condition="'$(UsingMSTestSdk)' == 'true'">
+    <EnableMicrosoftTestingExtensionsGitHubActionsReport>true</EnableMicrosoftTestingExtensionsGitHubActionsReport>
+  </PropertyGroup>
+
   <ItemGroup>
     <GlobalPackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
   </ItemGroup>

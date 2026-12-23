@@ -226,6 +226,20 @@ public sealed class SdkTests(TestContext context)
         }
     }
 
+    [TestMethod]
+    [DataRow("", true, DisplayName = "プロジェクトで何も設定しないとき、拡張を参照する")]
+    [DataRow("<EnableMicrosoftTestingExtensionsGitHubActionsReport>false</EnableMicrosoftTestingExtensionsGitHubActionsReport>", false, DisplayName = "プロジェクトで false にしたとき、拡張を参照しない")]
+    public async Task MSTestのプロジェクトのとき_評価すると_GitHubActionsの拡張の参照がプロジェクトの設定に従う(string properties, bool expected)
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("T/T.csproj", Net + properties, "MSTest.Sdk");
+
+        var result = await sandbox.RunAsync("msbuild", "T", "-getItem:PackageReference");
+
+        Assert.AreEqual(0, result.ExitCode, result.Output);
+        Assert.AreEqual(expected, result.Output.Contains("\"Microsoft.Testing.Extensions.GitHubActionsReport\"", StringComparison.Ordinal), result.Output);
+    }
+
     private async Task<(string[] Entries, string Nuspec)> PackAsync(Sandbox sandbox, string project)
     {
         sandbox.Write($"{project}/C.cs", $"namespace {project};\n\ninternal static class C;");
