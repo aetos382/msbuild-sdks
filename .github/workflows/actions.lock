@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-dotnet@v6.1.0'
-        - 'aetos382/actions@v1.2.0'
+        - 'aetos382/actions@v1.5.0'
     '.github/workflows/publish.yml':
         - 'actions/setup-dotnet@v6.1.0'
         - 'nuget/login@v1.2.0'
@@ -24,9 +24,9 @@ dependencies:
         commit: 'sha1-0f4a354dd5547a28c70b7853dbd95d5b67886e73'
         owner_id: 44036562
         repo_id: 192625306
-    'aetos382/actions@v1.2.0':
-        ref: 'v1.2.0'
-        commit: 'sha1-a152b1c14977afecd9be885268d61988fa55376c'
+    'aetos382/actions@v1.5.0':
+        ref: 'v1.5.0'
+        commit: 'sha1-f60e24ea334588fab67250fd8b017baa80c4b4b4'
         owner_id: 2569664
         repo_id: 1491005251
     'nuget/login@v1.2.0':
