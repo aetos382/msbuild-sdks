@@ -4,6 +4,11 @@
     <_AetosBuildLateTargetsImported>true</_AetosBuildLateTargetsImported>
   </PropertyGroup>
 
+  <!-- net8.0 より前の TFM で IsAotCompatible を設定すると、.NET SDK が警告を出す。 -->
+  <PropertyGroup Condition="'$(IsAotCompatible)' == '' and '$(OutputType)' == 'Library' and '$(TargetFramework)' != ''">
+    <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
+  </PropertyGroup>
+
   <!-- 参照されるだけのプロジェクトのロックファイルは、参照する側の restore では使われないので、起点になるものだけで有効にする。 -->
   <PropertyGroup Condition="'$(RestorePackagesWithLockFile)' == '' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe' or '$(IsPackable)' == 'true')">
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>

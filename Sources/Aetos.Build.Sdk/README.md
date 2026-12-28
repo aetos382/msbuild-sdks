@@ -72,6 +72,7 @@ If you cannot avoid overwriting them, import the SDK separately from Directory.B
 
 | Condition | What the SDK does |
 | --- | --- |
+| `OutputType` is `Library`, and the target framework is net8.0 or later | Sets `IsAotCompatible` to `true`. This marks the assembly as trimmable and enables the trimming and AOT analyzers. Set it to `false` in projects that do not support trimming or AOT. |
 | `CLSCompliant` is set | Adds `System.CLSCompliantAttribute` with that value. |
 | `IsRoslynComponent` is `true` | Applies settings for analyzer packages. Sets `EnforceExtendedAnalyzerRules`, `DevelopmentDependency`, and `SuppressDependenciesWhenPacking` to `true`, and `IncludeBuildOutput` and `IncludeSymbols` to `false`. |
 | `OutputType` is `Exe` or `WinExe`, or `IsPackable` is `true` | Sets `RestorePackagesWithLockFile` to `true` to use `packages.lock.json`. It is not enabled for projects that are only referenced by other projects, because their lock files are not used when the referencing project is restored. Set it to `false` in projects that do not need it, such as samples. |

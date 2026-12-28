@@ -114,6 +114,20 @@ public sealed class SdkTests(TestContext context)
     }
 
     [TestMethod]
+    [DataRow("<TargetFramework>net8.0</TargetFramework>", "Microsoft.NET.Sdk", "true", DisplayName = "net8.0 以降のライブラリのとき、true になる")]
+    [DataRow("<TargetFramework>netstandard2.0</TargetFramework>", "Microsoft.NET.Sdk", "", DisplayName = "net8.0 より前のライブラリのとき、設定されない")]
+    [DataRow(Net + "<OutputType>Exe</OutputType>", "Microsoft.NET.Sdk", "", DisplayName = "実行ファイルのとき、設定されない")]
+    [DataRow(Net, "MSTest.Sdk", "", DisplayName = "MSTest のプロジェクトのとき、設定されない")]
+    [DataRow(Net + "<IsAotCompatible>false</IsAotCompatible>", "Microsoft.NET.Sdk", "false", DisplayName = "プロジェクトで false にしたとき、false のままになる")]
+    public async Task プロジェクトの種類とTFMに応じて_評価すると_IsAotCompatibleが決まる(string properties, string sdk, string expected)
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("App/App.csproj", properties, sdk);
+
+        Assert.AreEqual(expected, await sandbox.GetPropertyAsync("App", "IsAotCompatible"));
+    }
+
+    [TestMethod]
     public async Task ロックファイルを使うとき_CIで評価すると_RestoreLockedModeがtrueになる()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
