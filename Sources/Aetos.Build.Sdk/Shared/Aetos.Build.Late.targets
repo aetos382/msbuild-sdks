@@ -5,11 +5,11 @@
   </PropertyGroup>
 
   <!-- 参照されるだけのプロジェクトのロックファイルは、参照する側の restore では使われないので、起点になるものだけで有効にする。 -->
-  <PropertyGroup Condition="'$(RestorePackagesWithLockFile)' == '' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe' or '$(UsingMSTestSdk)' == 'true' or '$(IsPackable)' == 'true')">
+  <PropertyGroup Condition="'$(RestorePackagesWithLockFile)' == '' and ('$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe' or '$(IsPackable)' == 'true')">
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(RestorePackagesWithLockFile)' == 'true' and'$(ContinuousIntegrationBuild)' == 'true'">
+  <PropertyGroup Condition="'$(RestorePackagesWithLockFile)' == 'true' and '$(ContinuousIntegrationBuild)' == 'true'">
     <RestoreLockedMode Condition="'$(RestoreLockedMode)' == ''">true</RestoreLockedMode>
   </PropertyGroup>
 
