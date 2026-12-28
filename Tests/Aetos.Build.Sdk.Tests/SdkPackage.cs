@@ -3,6 +3,8 @@ using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
 
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 namespace Aetos.Build.Sdk.Tests;
 
 /// <summary>試験の対象にする SDK のパッケージを、テストの始めに 1 度だけ作る。</summary>

@@ -72,10 +72,6 @@
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)../Shared/Aetos.Build.Tests.globalconfig" Condition="'$(UsingMSTestSdk)' == 'true'" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(UsingMSTestSdk)' == 'true' and '$(MSTestImplicitUsings)' != 'false'">
-    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
-  </ItemGroup>
-
   <ItemGroup Condition="'$(CLSCompliant)' != ''">
     <AssemblyAttribute Include="System.CLSCompliantAttribute">
       <_Parameter1>$(CLSCompliant)</_Parameter1>

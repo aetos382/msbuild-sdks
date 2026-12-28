@@ -3,6 +3,8 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 namespace Aetos.Build.Sdk.Tests;
 
 /// <summary>SDK を読み込む、使い捨てのリポジトリ。</summary>

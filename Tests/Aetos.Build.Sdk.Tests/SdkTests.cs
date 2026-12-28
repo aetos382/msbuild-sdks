@@ -5,6 +5,8 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 namespace Aetos.Build.Sdk.Tests;
 
 [TestClass]
@@ -211,11 +213,11 @@ public sealed class SdkTests(TestContext context)
     }
 
     [TestMethod]
-    public async Task MSTestのプロジェクトのとき_ビルドすると_usingを書かなくても通り命名の警告も出ない()
+    public async Task MSTestのプロジェクトのとき_ビルドすると_命名の警告が出ない()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
         sandbox.WriteProject("T/T.csproj", Net, "MSTest.Sdk");
-        sandbox.Write("T/T.cs", "namespace T;\n\n[TestClass]\npublic sealed class 計算\n{\n    [TestMethod]\n    public void 前提_結果()\n    {\n    }\n}");
+        sandbox.Write("T/T.cs", "using Microsoft.VisualStudio.TestTools.UnitTesting;\n\nnamespace T;\n\n[TestClass]\npublic sealed class 計算\n{\n    [TestMethod]\n    public void 前提_結果()\n    {\n    }\n}");
 
         var result = await sandbox.RunAsync("build", "T");
 
