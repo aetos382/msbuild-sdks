@@ -52,7 +52,7 @@ internal static class DotNet
         environment["DOTNET_CLI_UI_LANGUAGE"] = "en";
         environment["MSBUILDDISABLENODEREUSE"] = "1";
 
-        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("dotnet を起動できません。");
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start dotnet.");
 
         try
         {
