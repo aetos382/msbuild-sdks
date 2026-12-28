@@ -74,6 +74,7 @@ SDK は、csproj のプロパティを条件にする設定を評価の終わり
 | --- | --- |
 | `CLSCompliant` を設定している | その値で `System.CLSCompliantAttribute` を付ける。 |
 | `IsRoslynComponent` が `true` | アナライザーのパッケージ向けの設定にする。`EnforceExtendedAnalyzerRules`、`DevelopmentDependency`、`SuppressDependenciesWhenPacking` を `true`、`IncludeBuildOutput` と `IncludeSymbols` を `false` にする。 |
+| `OutputType` が `Exe` か `WinExe`、または `IsPackable` が `true` | `RestorePackagesWithLockFile` を `true` にして、`packages.lock.json` を使う。ほかのプロジェクトから参照されるだけのプロジェクトのロックファイルは、参照する側の restore では使われないので、有効にしない。サンプルなど、要らないプロジェクトでは `false` にする。 |
 | `IsPackable` が `true` | 下の「パッケージ」の設定をする。 |
 | `MSTest.Sdk` を使っている | `CS1591`、`CA1515`、`CA1707` を無効にする。`EnableMicrosoftTestingExtensionsGitHubActionsReport` を `true` にして、GitHub Actions にテストの結果を表示する拡張を入れる。表示するには、GitHub Actions でテストを実行するときに `--report-gh` を付ける。 |
 

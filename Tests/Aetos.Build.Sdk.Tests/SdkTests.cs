@@ -99,6 +99,21 @@ public sealed class SdkTests(TestContext context)
     }
 
     [TestMethod]
+    [DataRow("<OutputType>Exe</OutputType>", "Microsoft.NET.Sdk", "true", DisplayName = "実行ファイルのとき、有効になる")]
+    [DataRow("<OutputType>WinExe</OutputType>", "Microsoft.NET.Sdk", "true", DisplayName = "ウィンドウを持つ実行ファイルのとき、有効になる")]
+    [DataRow("", "MSTest.Sdk", "true", DisplayName = "MSTest のプロジェクトのとき、有効になる")]
+    [DataRow("<IsPackable>true</IsPackable>", "Microsoft.NET.Sdk", "true", DisplayName = "パッケージにするとき、有効になる")]
+    [DataRow("", "Microsoft.NET.Sdk", "", DisplayName = "参照されるだけのライブラリのとき、有効にならない")]
+    [DataRow("<OutputType>Exe</OutputType><RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>", "Microsoft.NET.Sdk", "false", DisplayName = "プロジェクトで false にしたとき、有効にならない")]
+    public async Task プロジェクトの種類に応じて_評価すると_ロックファイルを使うかが決まる(string properties, string sdk, string expected)
+    {
+        using var sandbox = new Sandbox(this._cancellationToken);
+        sandbox.WriteProject("App/App.csproj", Net + properties, sdk);
+
+        Assert.AreEqual(expected, await sandbox.GetPropertyAsync("App", "RestorePackagesWithLockFile"));
+    }
+
+    [TestMethod]
     public async Task ロックファイルを使うとき_CIで評価すると_RestoreLockedModeがtrueになる()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
