@@ -1,20 +1,20 @@
 # Aetos.Build.Sdk
 
-aetos382 の .NET のリポジトリで共有するビルドの設定をまとめた MSBuild SDK。csproj の `Sdk` 属性に書くものではなく、Directory.Build.props から読み込んで、リポジトリのすべてのプロジェクトに既定値を足す。.NET SDK 10 以降で動く。
+An MSBuild SDK that provides the build settings shared by the .NET repositories of aetos382. It is not meant for the `Sdk` attribute of a csproj. Instead, import it from Directory.Build.props to add defaults to every project in the repository. It works with .NET SDK 10 or later.
 
-## 使い方
+## Usage
 
-global.json の `msbuild-sdks` にバージョンを書く。global.json は、リポジトリの直下に置く。
+Specify the version in `msbuild-sdks` in global.json. Place global.json in the root of the repository.
 
 ```json
 {
   "msbuild-sdks": {
-    "Aetos.Build.Sdk": "<バージョン>"
+    "Aetos.Build.Sdk": "<version>"
   }
 }
 ```
 
-直下の Directory.Build.props に、次の 1 行を書く。csproj の `Sdk` 属性は変えない。
+Add the following line to Directory.Build.props in the root. Do not change the `Sdk` attribute of the csproj files.
 
 ```xml
 <Project>
@@ -22,21 +22,21 @@ global.json の `msbuild-sdks` にバージョンを書く。global.json は、�
 </Project>
 ```
 
-Directory.Build.targets の場所を `DirectoryBuildTargetsPath` で変えているリポジトリでも、同じように使える。
+Repositories that change the location of Directory.Build.targets with `DirectoryBuildTargetsPath` can use the SDK in the same way.
 
-直下に Directory.Packages.props を置き、`PackageVersion` を書く。中央管理（`ManagePackageVersionsCentrally`）は SDK が有効にする。
+Place Directory.Packages.props in the root and write the `PackageVersion` items there. The SDK enables central package management (`ManagePackageVersionsCentrally`).
 
-### `CustomAfterMicrosoftCommonTargets` を設定するとき
+### Setting `CustomAfterMicrosoftCommonTargets`
 
-SDK は、csproj のプロパティを条件にする設定を評価の終わり近くで読み込むために、`CustomAfterMicrosoftCommonTargets` と `CustomAfterMicrosoftCommonCrossTargetingTargets` に自分のファイルを足している。プロジェクトでこれらを設定するときは、上書きせずに追記する。
+To import the settings that are conditional on csproj properties near the end of evaluation, the SDK adds its own file to `CustomAfterMicrosoftCommonTargets` and `CustomAfterMicrosoftCommonCrossTargetingTargets`. When you set these properties in a project, append to them instead of overwriting them.
 
 ```xml
-<CustomAfterMicrosoftCommonTargets>$(CustomAfterMicrosoftCommonTargets);<ファイル></CustomAfterMicrosoftCommonTargets>
+<CustomAfterMicrosoftCommonTargets>$(CustomAfterMicrosoftCommonTargets);<file></CustomAfterMicrosoftCommonTargets>
 ```
 
-上書きすると、SDK はビルドを `AETOSBUILD001` のエラーで止める。
+If they are overwritten, the SDK stops the build with the `AETOSBUILD001` error.
 
-上書きを避けられないときは、`<Sdk>` 要素の代わりに、Directory.Build.props と Directory.Build.targets から別々に読み込む。この書き方なら、上書きしても SDK の設定は効く。
+If you cannot avoid overwriting them, import the SDK separately from Directory.Build.props and Directory.Build.targets instead of using the `<Sdk>` element. This way, the SDK settings take effect even if the properties are overwritten.
 
 ```xml
 <!-- Directory.Build.props -->
@@ -46,58 +46,58 @@ SDK は、csproj のプロパティを条件にする設定を評価の終わり
 <Import Project="Sdk.targets" Sdk="Aetos.Build.Sdk" />
 ```
 
-## 設定の上書き
+## Overriding settings
 
-- プロパティは、Directory.Build.props の `<Sdk>` 要素の後か、csproj で上書きする。
-- アナライザーの設定は、直下の `.globalconfig` か、`.editorconfig` で上書きする。
-- SDK が入れるパッケージのバージョンは、Directory.Packages.props で上書きする。
+- Override properties after the `<Sdk>` element in Directory.Build.props, or in the csproj.
+- Override analyzer settings in `.globalconfig` in the root, or in `.editorconfig`.
+- Override the versions of the packages that the SDK adds in Directory.Packages.props.
 
   ```xml
-  <GlobalPackageReference Update="Microsoft.NETFramework.ReferenceAssemblies" Version="<バージョン>" />
+  <GlobalPackageReference Update="Microsoft.NETFramework.ReferenceAssemblies" Version="<version>" />
   ```
 
-## SDK がすること
+## What the SDK does
 
-### すべてのプロジェクト
+### All projects
 
-- 言語とコンパイラー：C# は、使う .NET SDK が対応する最新の正式版（`latest`）、null 許容参照型を有効、暗黙の using を無効、整数のオーバーフローの検査を有効、XML ドキュメントを出力。
-- 解析：`AnalysisLevel` を `latest-all`、コード スタイルを、.NET SDK に同梱のアナライザーでビルド時に検査。警告はエラーにしない。
-- 出力：直下の `artifacts/` に出力する。
-- NuGet：中央管理と推移的な依存の固定を有効にし、推移的な依存も監査する。暗黙のフォールバック フォルダーとライブラリ パックのフォルダーは使わない。
-- `IsPackable` を `false`、`Authors` と `Company` を `aetos` にする。
-- 環境変数 `CI` が `true` なら `ContinuousIntegrationBuild` を `true` にする。`RestorePackagesWithLockFile` も `true` なら、`RestoreLockedMode` を `true` にする。
-- .NET Framework 向けのときは `Microsoft.NETFramework.ReferenceAssemblies` を入れる。
+- Language and compiler: Uses the latest released version of C# that the .NET SDK in use supports (`latest`), enables nullable reference types, disables implicit usings, enables integer overflow checking, and outputs XML documentation.
+- Analysis: Sets `AnalysisLevel` to `latest-all`, and checks code style at build time with the analyzers included in the .NET SDK. Warnings are not treated as errors.
+- Output: Writes the output to `artifacts/` in the root.
+- NuGet: Enables central package management and transitive pinning, and audits transitive dependencies as well. The implicit fallback folder and the library packs folder are not used.
+- Sets `IsPackable` to `false`, and `Authors` and `Company` to `aetos`.
+- If the environment variable `CI` is `true`, sets `ContinuousIntegrationBuild` to `true`. If `RestorePackagesWithLockFile` is also `true`, sets `RestoreLockedMode` to `true`.
+- Adds `Microsoft.NETFramework.ReferenceAssemblies` when targeting .NET Framework.
 
-### 条件を満たすプロジェクト
+### Projects that meet a condition
 
-| 条件 | すること |
+| Condition | What the SDK does |
 | --- | --- |
-| `CLSCompliant` を設定している | その値で `System.CLSCompliantAttribute` を付ける。 |
-| `IsRoslynComponent` が `true` | アナライザーのパッケージ向けの設定にする。`EnforceExtendedAnalyzerRules`、`DevelopmentDependency`、`SuppressDependenciesWhenPacking` を `true`、`IncludeBuildOutput` と `IncludeSymbols` を `false` にする。 |
-| `OutputType` が `Exe` か `WinExe`、または `IsPackable` が `true` | `RestorePackagesWithLockFile` を `true` にして、`packages.lock.json` を使う。ほかのプロジェクトから参照されるだけのプロジェクトのロックファイルは、参照する側の restore では使われないので、有効にしない。サンプルなど、要らないプロジェクトでは `false` にする。 |
-| `IsPackable` が `true` | 下の「パッケージ」の設定をする。 |
-| `MSTest.Sdk` を使っている | `CS1591`、`CA1515`、`CA1707` を無効にする。`EnableMicrosoftTestingExtensionsGitHubActionsReport` を `true` にして、GitHub Actions にテストの結果を表示する拡張を入れる。表示するには、GitHub Actions でテストを実行するときに `--report-gh` を付ける。 |
+| `CLSCompliant` is set | Adds `System.CLSCompliantAttribute` with that value. |
+| `IsRoslynComponent` is `true` | Applies settings for analyzer packages. Sets `EnforceExtendedAnalyzerRules`, `DevelopmentDependency`, and `SuppressDependenciesWhenPacking` to `true`, and `IncludeBuildOutput` and `IncludeSymbols` to `false`. |
+| `OutputType` is `Exe` or `WinExe`, or `IsPackable` is `true` | Sets `RestorePackagesWithLockFile` to `true` to use `packages.lock.json`. It is not enabled for projects that are only referenced by other projects, because their lock files are not used when the referencing project is restored. Set it to `false` in projects that do not need it, such as samples. |
+| `IsPackable` is `true` | Applies the settings in [Packages](#packages) below. |
+| `MSTest.Sdk` is used | Disables `CS1591`, `CA1515`, and `CA1707`. Sets `EnableMicrosoftTestingExtensionsGitHubActionsReport` to `true` to add the extension that shows test results in GitHub Actions. To show them, pass `--report-gh` when running the tests in GitHub Actions. |
 
-どのプロパティも、プロジェクトで設定した値があれば、それを使う。
+For every property, a value set in the project takes precedence.
 
-### パッケージ
+### Packages
 
-- 直下の README.md を同梱する。`PackageReadmeFile` を設定したプロジェクトでは、同梱しない。
-- ライセンスを `BSD-2-Clause-Patent` にする。`PackageLicenseFile` を設定したプロジェクトでは、設定しない。
-- リポジトリの URL を公開し、`PackageProjectUrl` にも同じ URL を使う。
-- シンボル パッケージ（snupkg）を作る。
+- Includes README.md from the root. It is not included in projects that set `PackageReadmeFile`.
+- Sets the license to `BSD-2-Clause-Patent`. It is not set in projects that set `PackageLicenseFile`.
+- Publishes the repository URL, and uses the same URL for `PackageProjectUrl`.
+- Creates a symbol package (snupkg).
 
-### コード スタイル
+### Code style
 
-[Aetos.Build.globalconfig](https://github.com/aetos382/msbuild-sdks/blob/main/Sources/Aetos.Build.Sdk/Shared/Aetos.Build.globalconfig) を参照。個別に下げていない診断は、すべて警告になる。
+See [Aetos.Build.globalconfig](https://github.com/aetos382/msbuild-sdks/blob/main/Sources/Aetos.Build.Sdk/Shared/Aetos.Build.globalconfig). Every diagnostic that is not individually lowered is a warning.
 
-- メソッドとコンストラクターは、式本体にしない。
-- プロパティ、インデクサー、演算子、アクセサーは、1 行に収まるなら式本体にしてよい。アクセサーは get と set の形を揃える（この点は検査されない）。
+- Methods and constructors do not use expression bodies.
+- Properties, indexers, operators, and accessors may use expression bodies if they fit on one line. The get and set accessors use the same form (this is not checked).
 
-## 互換性
+## Compatibility
 
-次のものは公開 API として扱う。名前を変えたり消したりするときは、メジャー バージョン（0.x の間はマイナー バージョン）を上げる。
+The following are treated as public API. Renaming or removing them requires a new major version (a new minor version while the version is 0.x).
 
-- 上に挙げた、SDK が読むプロパティの名前。リポジトリの直下を表す `AetosBuildRepositoryRoot` を含む。既定値は、プロジェクトから上に向かって最初に global.json が見つかるディレクトリである。
-- SDK が前提にするファイルの場所（直下の global.json と README.md）。
-- globalconfig の命名スタイルの名前。`.editorconfig` で同じ名前のスタイルを定義すると、SDK の規則まで書き換わる。別の名前を付ける。
+- The names of the properties listed above that the SDK reads. This includes `AetosBuildRepositoryRoot`, which represents the root of the repository. Its default value is the directory where global.json is first found when searching upward from the project.
+- The locations of the files that the SDK relies on (global.json and README.md in the root).
+- The names of the naming styles in the globalconfig. Defining a style with the same name in `.editorconfig` also changes the rules of the SDK, so use a different name.

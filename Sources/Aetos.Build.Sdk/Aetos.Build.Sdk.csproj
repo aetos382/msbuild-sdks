@@ -3,7 +3,7 @@
     <TargetFramework>netstandard2.0</TargetFramework>
     <PackageId>Aetos.Build.Sdk</PackageId>
     <PackageType>MSBuildSdk</PackageType>
-    <Description>aetos382 の .NET のリポジトリで共有するビルドの設定をまとめた MSBuild SDK。</Description>
+    <Description>An MSBuild SDK that provides the build settings shared by the .NET repositories of aetos382.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <IsPackable>true</IsPackable>

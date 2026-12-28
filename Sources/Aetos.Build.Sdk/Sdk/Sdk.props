@@ -95,6 +95,6 @@
           BeforeTargets="PrepareForBuild;DispatchToInnerBuilds;GenerateNuspec"
           Condition="'$(_AetosBuildLateTargetsImported)' != 'true'">
     <Error Code="AETOSBUILD001"
-           Text="Aetos.Build.Sdk の後半の設定が読み込まれていません。CustomAfterMicrosoftCommonTargets と CustomAfterMicrosoftCommonCrossTargetingTargets は上書きせず、&quot;%24(CustomAfterMicrosoftCommonTargets);&lt;ファイル&gt;&quot; のように、元の値に追記してください。" />
+           Text="The second half of the Aetos.Build.Sdk settings was not imported. Do not overwrite CustomAfterMicrosoftCommonTargets or CustomAfterMicrosoftCommonCrossTargetingTargets. Append to the original value instead, as in &quot;%24(CustomAfterMicrosoftCommonTargets);&lt;file&gt;&quot;." />
   </Target>
 </Project>

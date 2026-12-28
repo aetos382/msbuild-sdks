@@ -55,6 +55,6 @@ public static class SdkPackage
             }
         }
 
-        throw new InvalidOperationException("リポジトリの直下が見つかりません。");
+        throw new InvalidOperationException("Could not find the root of the repository.");
     }
 }
