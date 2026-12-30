@@ -257,16 +257,16 @@ public sealed class SdkTests(TestContext context)
     }
 
     [TestMethod]
-    public async Task MSTestのプロジェクトのとき_ビルドすると_命名の警告が出ない()
+    public async Task MSTestのプロジェクトのとき_ビルドすると_テストで無効にした規則の警告が出ない()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
         sandbox.WriteProject("T/T.csproj", Net, "MSTest.Sdk");
-        sandbox.Write("T/T.cs", "using Microsoft.VisualStudio.TestTools.UnitTesting;\n\nnamespace T;\n\n[TestClass]\npublic sealed class 計算\n{\n    [TestMethod]\n    public void 前提_結果()\n    {\n    }\n}");
+        sandbox.Write("T/T.cs", "using System.Threading.Tasks;\n\nusing Microsoft.VisualStudio.TestTools.UnitTesting;\n\nnamespace T;\n\n[TestClass]\npublic sealed class 計算\n{\n    [TestMethod]\n    public async Task 前提_結果()\n    {\n        await Task.Delay(1);\n    }\n}");
 
         var result = await sandbox.RunAsync("build", "T");
 
         Assert.AreEqual(0, result.ExitCode, result.Output);
-        foreach (var id in new[] { "CS1591", "CA1515", "CA1707" })
+        foreach (var id in new[] { "CS1591", "CA1515", "CA1707", "CA2007" })
         {
             Assert.DoesNotContain(id, result.Output);
         }
