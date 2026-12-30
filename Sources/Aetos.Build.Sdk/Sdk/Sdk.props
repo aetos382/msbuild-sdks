@@ -91,6 +91,15 @@
     </PropertyGroup>
   </Target>
 
+  <!-- IncludeBuildOutput が false なので、アセンブリとサテライト アセンブリを、アナライザーのフォルダーに入れる。 -->
+  <Target Name="_AetosBuildAddRoslynComponentToPackage"
+          DependsOnTargets="SatelliteDllsProjectOutputGroup">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs/" />
+      <TfmSpecificPackageFile Include="@(SatelliteDllsProjectOutputGroupOutput)" PackagePath="analyzers/dotnet/cs/%(SatelliteDllsProjectOutputGroupOutput.TargetPath)" />
+    </ItemGroup>
+  </Target>
+
   <Target Name="_AetosBuildVerifyLateTargets"
           BeforeTargets="PrepareForBuild;DispatchToInnerBuilds;GenerateNuspec"
           Condition="'$(_AetosBuildLateTargetsImported)' != 'true'">
