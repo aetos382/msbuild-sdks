@@ -18,17 +18,8 @@
     <RestoreLockedMode Condition="'$(RestoreLockedMode)' == ''">true</RestoreLockedMode>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(IsRoslynComponent)' == 'true'">
-    <EnforceExtendedAnalyzerRules Condition="'$(EnforceExtendedAnalyzerRules)' == ''">true</EnforceExtendedAnalyzerRules>
-    <DevelopmentDependency Condition="'$(DevelopmentDependency)' == ''">true</DevelopmentDependency>
-    <IncludeBuildOutput Condition="'$(IncludeBuildOutput)' == ''">false</IncludeBuildOutput>
-    <SuppressDependenciesWhenPacking Condition="'$(SuppressDependenciesWhenPacking)' == ''">true</SuppressDependenciesWhenPacking>
-    <IncludeSymbols Condition="'$(IncludeSymbols)' == ''">false</IncludeSymbols>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IsRoslynComponent)' == 'true' and '$(IsPackable)' == 'true'">
-    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AetosBuildAddRoslynComponentToPackage</TargetsForTfmSpecificContentInPackage>
-  </PropertyGroup>
+  <!-- IncludeSymbols の既定値が下のパッケージの設定と違うので、先に読み込む。 -->
+  <Import Project="Aetos.Build.RoslynComponent.targets" Condition="'$(IsRoslynComponent)' == 'true'" />
 
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">
     <Copyright Condition="'$(Copyright)' == ''">Copyright (c) aetos</Copyright>

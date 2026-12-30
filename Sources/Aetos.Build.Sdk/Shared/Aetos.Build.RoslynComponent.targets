@@ -1,0 +1,23 @@
+<Project>
+  <!-- アナライザーやソース ジェネレーターの設定。IsRoslynComponent が true のとき、Aetos.Build.Late.targets から読み込まれる。 -->
+  <PropertyGroup>
+    <EnforceExtendedAnalyzerRules Condition="'$(EnforceExtendedAnalyzerRules)' == ''">true</EnforceExtendedAnalyzerRules>
+    <DevelopmentDependency Condition="'$(DevelopmentDependency)' == ''">true</DevelopmentDependency>
+    <IncludeBuildOutput Condition="'$(IncludeBuildOutput)' == ''">false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking Condition="'$(SuppressDependenciesWhenPacking)' == ''">true</SuppressDependenciesWhenPacking>
+    <IncludeSymbols Condition="'$(IncludeSymbols)' == ''">false</IncludeSymbols>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IsPackable)' == 'true'">
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AetosBuildAddRoslynComponentToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <!-- IncludeBuildOutput が false なので、アセンブリとサテライト アセンブリを、アナライザーのフォルダーに入れる。 -->
+  <Target Name="_AetosBuildAddRoslynComponentToPackage"
+          DependsOnTargets="SatelliteDllsProjectOutputGroup">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs/" />
+      <TfmSpecificPackageFile Include="@(SatelliteDllsProjectOutputGroupOutput)" PackagePath="analyzers/dotnet/cs/%(SatelliteDllsProjectOutputGroupOutput.TargetPath)" />
+    </ItemGroup>
+  </Target>
+</Project>
