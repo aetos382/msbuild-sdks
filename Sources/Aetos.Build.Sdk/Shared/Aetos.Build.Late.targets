@@ -26,6 +26,10 @@
     <IncludeSymbols Condition="'$(IncludeSymbols)' == ''">false</IncludeSymbols>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(IsRoslynComponent)' == 'true' and '$(IsPackable)' == 'true'">
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);_AetosBuildAddRoslynComponentToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(IsPackable)' == 'true'">
     <Copyright Condition="'$(Copyright)' == ''">Copyright (c) aetos</Copyright>
     <PackageLicenseExpression Condition="'$(PackageLicenseExpression)' == '' and '$(PackageLicenseFile)' == ''">BSD-2-Clause-Patent</PackageLicenseExpression>

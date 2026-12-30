@@ -14,6 +14,16 @@ public sealed class SdkTests(TestContext context)
 {
     private const string Net = "<TargetFramework>net10.0</TargetFramework>";
 
+    private const string Resx = """
+        <root>
+          <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+          <resheader name="version"><value>2.0</value></resheader>
+          <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+          <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+          <data name="A" xml:space="preserve"><value>a</value></data>
+        </root>
+        """;
+
     private readonly CancellationToken _cancellationToken = context.CancellationToken;
 
     [TestMethod]
@@ -141,9 +151,14 @@ public sealed class SdkTests(TestContext context)
     public async Task IsRoslynComponentがtrueのとき_packすると_libのないアナライザーのパッケージになる()
     {
         using var sandbox = new Sandbox(this._cancellationToken);
-        sandbox.WriteProject("Ana/Ana.csproj", "<TargetFramework>netstandard2.0</TargetFramework><IsRoslynComponent>true</IsRoslynComponent><IsPackable>true</IsPackable><NoWarn>$(NoWarn);NU5128</NoWarn>");
+        sandbox.WriteProject("Ana/Ana.csproj", "<TargetFramework>netstandard2.0</TargetFramework><IsRoslynComponent>true</IsRoslynComponent><IsPackable>true</IsPackable>");
+        sandbox.Write("Ana/Strings.resx", Resx);
+        sandbox.Write("Ana/Strings.ja.resx", Resx);
 
         var (entries, nuspec) = await this.PackAsync(sandbox, "Ana");
+
+        Assert.Contains("analyzers/dotnet/cs/Ana.dll", entries);
+        Assert.Contains("analyzers/dotnet/cs/ja/Ana.resources.dll", entries);
 
         Assert.IsFalse(entries.Any(static x => x.StartsWith("lib/", StringComparison.Ordinal)), string.Join('\n', entries));
         Assert.Contains("<developmentDependency>true</developmentDependency>", nuspec);
