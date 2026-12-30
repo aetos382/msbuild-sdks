@@ -7,3 +7,6 @@ global_level = 20
 dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CA1515.severity = none
 dotnet_diagnostic.CA1707.severity = none
+
+# MSTest のテスト メソッドには同期コンテキストが無く、ConfigureAwait(false) を付けても動作が変わらない。
+dotnet_diagnostic.CA2007.severity = none
